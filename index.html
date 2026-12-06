@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EV Smart Assistant</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Buka menu">☰</button>
+<aside class="sidebar" id="sidebar">
+  <div class="brand">⚡ EV Smart<small>Asisten biaya &amp; daya listrik</small></div>
+  <nav>
+    <a href="#dashboard">📊 Dashboard</a>
+    <a href="#biaya">🔋 Biaya Pengisian</a>
+    <a href="#daya">🏠 Kebutuhan Daya Rumah</a>
+    <a href="#waktu">⏱️ Waktu Pengisian</a>
+    <a href="#asisten">🤖 EV Smart Assistant</a>
+    <a href="#riwayat">🕘 Riwayat</a>
+    <a href="#tentang">ℹ️ Tentang</a>
+  </nav>
+</aside>
+
+<main>
+<!-- 1. DASHBOARD -->
+<section class="page" id="dashboard">
+  <h1>Dashboard</h1>
+  <p class="muted">Ringkasan dari perhitungan terakhir. Semua angka adalah estimasi, bukan tagihan resmi PLN.</p>
+  <div class="cards">
+    <div class="card"><span>Biaya sekali pengisian</span><b id="d_biaya">–</b><small id="d_biaya2"></small></div>
+    <div class="card"><span>Konsumsi listrik mobil / bulan</span><b id="d_ev">–</b></div>
+    <div class="card"><span>Konsumsi listrik rumah / bulan</span><b id="d_rumah">–</b></div>
+    <div class="card"><span>Waktu pengisian</span><b id="d_waktu">–</b></div>
+    <div class="card"><span>Kecukupan daya rumah</span><b id="d_status">–</b><small id="d_status2"></small></div>
+  </div>
+  <div class="panel"><h2>Konsumsi listrik bulanan (kWh)</h2><div class="chartbox"><canvas id="chart"></canvas></div></div>
+  <div class="panel"><h2>Perhitungan terakhir</h2><ul id="d_recent" class="list"></ul></div>
+</section>
+
+<!-- 2. KALKULATOR BIAYA -->
+<section class="page" id="biaya" hidden>
+  <h1>Kalkulator Biaya Pengisian</h1>
+  <div class="panel"><div class="grid">
+    <label>Kapasitas baterai (kWh)<input id="b_kap" type="number" min="1" step="0.1" value="40"></label>
+    <label>Baterai saat ini (%)<input id="b_soc0" type="number" min="0" max="100" value="20"></label>
+    <label>Target pengisian (%)<input id="b_soc1" type="number" min="0" max="100" value="80"></label>
+    <label>Efisiensi pengisian (%)<input id="b_ef" type="number" min="1" max="100" value="90"></label>
+    <label>Tarif listrik (Rp/kWh)<input id="b_tarif" type="number" min="1" step="1" value="1500"></label>
+    <label>Jumlah pengisian per bulan<input id="b_kali" type="number" min="0" step="1" value="12"></label>
+  </div>
+  <p class="hint">Tarif di atas hanya contoh. Ganti sesuai golongan tarif di tagihan PLN Anda.</p>
+  <p class="err" id="b_err" role="alert"></p>
+  <div class="actions"><button class="btn" id="b_hitung">Hitung biaya</button><button class="btn ghost" id="b_simpan">Simpan ke riwayat</button></div></div>
+  <div class="panel" id="b_out" hidden></div>
+</section>
+
+<!-- 3. KALKULATOR DAYA RUMAH -->
+<section class="page" id="daya" hidden>
+  <h1>Kalkulator Kebutuhan Daya Rumah</h1>
+  <div class="panel"><div class="grid">
+    <label>Daya listrik rumah (VA)<input id="r_va" type="number" min="1" value="2200"></label>
+    <label>Faktor daya (0,1 – 1)<input id="r_pf" type="number" min="0.1" max="1" step="0.05" value="0.8"></label>
+    <label>Beban peralatan rumah (Watt)<input id="r_beban" type="number" min="0" value="800"></label>
+    <label>Daya charger mobil (Watt)<input id="r_charger" type="number" min="0" value="1300"></label>
+    <label>Pemakaian rumah rata-rata (jam/hari)<input id="r_jam" type="number" min="0" max="24" step="0.5" value="8"></label>
+  </div>
+  <p class="hint">VA bukan Watt. Daya aktif yang tersedia = VA × faktor daya.</p>
+  <p class="err" id="r_err" role="alert"></p>
+  <div class="actions"><button class="btn" id="r_hitung">Cek kecukupan daya</button><button class="btn ghost" id="r_simpan">Simpan ke riwayat</button></div></div>
+  <div class="panel" id="r_out" hidden></div>
+</section>
+
+<!-- 4. KALKULATOR WAKTU -->
+<section class="page" id="waktu" hidden>
+  <h1>Kalkulator Waktu Pengisian</h1>
+  <div class="panel"><div class="grid">
+    <label>Kapasitas baterai (kWh)<input id="w_kap" type="number" min="1" step="0.1" value="40"></label>
+    <label>Baterai saat ini (%)<input id="w_soc0" type="number" min="0" max="100" value="20"></label>
+    <label>Target pengisian (%)<input id="w_soc1" type="number" min="0" max="100" value="80"></label>
+    <label>Efisiensi pengisian (%)<input id="w_ef" type="number" min="1" max="100" value="90"></label>
+    <label>Daya charger (kW)<input id="w_kw" type="number" min="0.1" step="0.1" value="7.4"></label>
+  </div>
+  <p class="err" id="w_err" role="alert"></p>
+  <div class="actions"><button class="btn" id="w_hitung">Hitung waktu</button><button class="btn ghost" id="w_simpan">Simpan ke riwayat</button></div></div>
+  <div class="panel" id="w_out" hidden></div>
+</section>
+
+<!-- 5. CHATBOT -->
+<section class="page" id="asisten" hidden>
+  <h1>EV Smart Assistant</h1>
+  <p class="muted">Asisten berbasis aturan dan knowledge base (belum terhubung ke API AI). Jawabannya memakai data perhitungan terakhir Anda.</p>
+  <div class="panel chat">
+    <div id="msgs" class="msgs" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <div class="chatform"><input id="chatIn" placeholder="Tulis pertanyaan Anda…" autocomplete="off"><button class="btn" id="chatSend">Kirim</button></div>
+  </div>
+</section>
+
+<!-- 6. RIWAYAT -->
+<section class="page" id="riwayat" hidden>
+  <h1>Riwayat Perhitungan</h1>
+  <div class="panel"><div class="actions"><button class="btn danger" id="h_clear">Hapus semua riwayat</button></div>
+  <ul id="h_list" class="list"></ul></div>
+</section>
+
+<!-- 7. TENTANG -->
+<section class="page" id="tentang" hidden>
+  <h1>Tentang Aplikasi</h1>
+  <div class="panel prose">
+    <p>EV Smart Assistant adalah proyek capstone: asisten virtual untuk menghitung biaya pengisian daya dan kebutuhan listrik rumah bagi pengguna mobil listrik di Indonesia.</p>
+    <p><b>Rumus.</b> Energi baterai = kapasitas × (target − awal) / 100. Energi dari jaringan = energi baterai / efisiensi. Biaya = energi dari jaringan × tarif. Daya aktif rumah = VA × faktor daya.</p>
+    <p><b>Catatan penting.</b> Hasil adalah estimasi, bukan tagihan resmi PLN. Tarif diisi pengguna dan bukan tarif resmi terbaru. Chatbot saat ini berbasis aturan, bukan model AI. Konsultasikan instalasi charger dengan teknisi listrik bersertifikat.</p>
+  </div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/calculator.js"></script>
+<script src="js/history.js"></script>
+<script src="js/chatbot.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
